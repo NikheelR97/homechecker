@@ -25,10 +25,11 @@ export function BottomNav() {
 
   return (
     <nav
+      role="navigation"
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-50 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-6"
     >
-      <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-[calc(var(--radius-pill)+8px)] border border-border-subtle bg-bg-surface p-2 shadow-[var(--shadow-card)]">
+      <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-[calc(var(--radius-pill)+8px)] border border-border-subtle bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] p-2 shadow-[var(--shadow-card)] backdrop-blur">
         {navItems.map(({ href, icon: Icon, label }) => {
           const active = isActivePath(pathname, href);
 

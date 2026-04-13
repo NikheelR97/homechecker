@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+
+import { THEME_STORAGE_KEY } from "@/lib/constants";
+import { ThemeProvider } from "@/hooks/useTheme";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,10 +13,10 @@ const inter = Inter({
 
 const themeScript = `(() => {
   try {
-    const stored = window.localStorage.getItem("homechecker-theme");
+    const stored = window.localStorage.getItem("${THEME_STORAGE_KEY}");
     const system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const theme = stored === "dark" || stored === "light" ? stored : system;
-    document.documentElement.dataset.theme = theme;
+    const resolved = stored === "dark" || stored === "light" ? stored : system;
+    document.documentElement.dataset.theme = resolved;
   } catch {
     document.documentElement.dataset.theme = "light";
   }
@@ -42,7 +45,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full bg-bg-base text-text-primary antialiased">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

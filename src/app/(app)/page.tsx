@@ -1,5 +1,7 @@
-import { Camera, CloudOff, ShieldCheck, Sparkles } from "lucide-react";
+import { Camera, CloudOff, ShieldCheck } from "lucide-react";
 
+import { ScannerPreviewPanel } from "@/components/home/ScannerPreviewPanel";
+import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 
 const foundationCards = [
@@ -24,16 +26,13 @@ export default function ScannerHomePage() {
   return (
     <section className="grid gap-4 lg:grid-cols-[1.25fr_0.9fr]">
       <Card className="overflow-hidden">
-        <div className="inline-flex items-center gap-2 rounded-full bg-bg-recessed px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-text-secondary">
-          <Sparkles className="h-4 w-4 text-accent" />
-          Sprint 0 Foundation
-        </div>
+        <Badge size="sm">Sprint 1 Design System</Badge>
         <h1 className="mt-4 text-4xl font-bold tracking-[-0.02em] text-text-primary">
           Home Inventory
         </h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-text-secondary">
-          The application shell is in place. Next up is turning this calm foundation into a
-          scanner-driven PWA with offline inventory tracking and frictionless editing.
+          The application shell is ready for the first real UX layer: shared primitives, motion,
+          and theme handling that every later feature will build on.
         </p>
         <div className="mt-6 grid gap-3 md:grid-cols-3">
           {foundationCards.map(({ body, icon: Icon, title }) => (
@@ -48,16 +47,7 @@ export default function ScannerHomePage() {
           ))}
         </div>
       </Card>
-      <Card className="bg-[linear-gradient(180deg,color-mix(in_srgb,var(--bg-surface)_92%,var(--accent)_8%)_0%,var(--bg-surface)_100%)]">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-text-secondary">
-          Current Focus
-        </p>
-        <ul className="mt-4 space-y-3 text-sm leading-6 text-text-secondary">
-          <li>Scaffolded Next.js 16, Tailwind v4, and the App Router shell.</li>
-          <li>Installed the runtime stack for state, validation, motion, IndexedDB, and scanning.</li>
-          <li>Added baseline lint, typecheck, unit test, and Playwright workflows.</li>
-        </ul>
-      </Card>
+      <ScannerPreviewPanel />
     </section>
   );
 }

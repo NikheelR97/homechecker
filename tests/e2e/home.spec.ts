@@ -10,5 +10,5 @@ test("loads the app shell", async ({ page }) => {
     "aria-current",
     "page",
   );
-  await expect(page.getByText("Sprint 0 Foundation")).toBeVisible();
+  await expect(page.getByText("Sprint 1 Design System")).toBeVisible();
 });

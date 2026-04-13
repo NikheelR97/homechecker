@@ -1,23 +1,38 @@
-import { Settings2 } from "lucide-react";
+import { Settings2, ShieldCheck } from "lucide-react";
 
+import { ThemeSettingsPanel } from "@/components/settings/ThemeSettingsPanel";
+import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 
 export default function SettingsPage() {
   return (
-    <Card>
-      <div className="flex items-center gap-3">
-        <div className="rounded-full bg-bg-recessed p-3 text-accent">
-          <Settings2 className="h-5 w-5" />
+    <section className="grid gap-4">
+      <Card>
+        <div className="flex items-center gap-3">
+          <div className="rounded-full bg-bg-recessed p-3 text-accent">
+            <Settings2 className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary">
+              Settings
+            </h1>
+            <p className="text-sm text-text-secondary">
+              Theme preferences, install guidance, and app controls start here.
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary">
-            Settings
-          </h1>
-          <p className="text-sm text-text-secondary">
-            Theme preferences, install guidance, and app controls will land here as the PWA matures.
-          </p>
+      </Card>
+      <ThemeSettingsPanel />
+      <Card className="bg-[linear-gradient(180deg,color-mix(in_srgb,var(--bg-surface)_94%,var(--success)_6%)_0%,var(--bg-surface)_100%)]">
+        <div className="flex items-center gap-3">
+          <ShieldCheck className="h-5 w-5 text-success" />
+          <Badge variant="success">QA Ready</Badge>
         </div>
-      </div>
-    </Card>
+        <p className="mt-4 text-sm leading-6 text-text-secondary">
+          Every primitive added in this sprint should leave with accessibility assertions and a
+          regression-friendly test surface before we move into the data layer.
+        </p>
+      </Card>
+    </section>
   );
 }

@@ -1,5 +1,7 @@
 import { Package2 } from "lucide-react";
 
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 
 export default function InventoryPage() {
@@ -17,6 +19,15 @@ export default function InventoryPage() {
             This view will evolve into the searchable, swipeable item grid in Sprint 4.
           </p>
         </div>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Badge>Filters</Badge>
+        <Badge>Swipe gestures</Badge>
+        <Badge variant="success">Offline queue</Badge>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button variant="secondary">Grid coming soon</Button>
+        <Button variant="ghost">Use design system</Button>
       </div>
     </Card>
   );
