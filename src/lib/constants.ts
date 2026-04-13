@@ -1,0 +1,11 @@
+export const MAX_ITEMS = 10_000;
+export const MAX_ITEM_NAME_LENGTH = 120;
+export const MAX_NOTES_LENGTH = 500;
+export const MAX_QUANTITY = 9_999;
+export const MAX_BARCODE_SCAN_QUEUE = 5;
+export const SCAN_DEBOUNCE_MS = 150;
+export const SWIPE_INCREMENT_THRESHOLD_PX = 60;
+export const SWIPE_DECREMENT_THRESHOLD_PX = 120;
+export const SWIPE_DELETE_THRESHOLD_PX = -80;
+export const OFFLINE_SYNC_RETRY_MAX = 3;
+export const API_TIMEOUT_MS = 8_000;

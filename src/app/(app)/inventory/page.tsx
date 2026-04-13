@@ -1,0 +1,23 @@
+import { Package2 } from "lucide-react";
+
+import { Card } from "@/components/ui/Card";
+
+export default function InventoryPage() {
+  return (
+    <Card>
+      <div className="flex items-center gap-3">
+        <div className="rounded-full bg-bg-recessed p-3 text-accent">
+          <Package2 className="h-5 w-5" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-[-0.01em] text-text-primary">
+            Inventory
+          </h1>
+          <p className="text-sm text-text-secondary">
+            This view will evolve into the searchable, swipeable item grid in Sprint 4.
+          </p>
+        </div>
+      </div>
+    </Card>
+  );
+}
