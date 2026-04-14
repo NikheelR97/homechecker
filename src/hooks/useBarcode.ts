@@ -161,7 +161,7 @@ function getPassiveScannerState(active: boolean) {
   if (!navigator.mediaDevices?.getUserMedia) {
     return buildScannerState(
       "unavailable",
-      "Camera access is not supported in this browser.",
+      "The camera is unavailable. You can still add items manually.",
     );
   }
 

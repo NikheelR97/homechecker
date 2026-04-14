@@ -14,7 +14,7 @@ const buttonSizeClasses = {
 
 const buttonVariantClasses = {
   primary:
-    "bg-accent text-white shadow-[var(--shadow-card)] hover:bg-accent-hover focus-visible:outline-accent",
+    "bg-accent-hover text-white shadow-[var(--shadow-card)] hover:bg-[color-mix(in_srgb,var(--accent-hover)_88%,black)] focus-visible:outline-accent",
   secondary:
     "border border-border-subtle bg-bg-surface text-text-primary hover:bg-bg-recessed focus-visible:outline-border-subtle",
   ghost:

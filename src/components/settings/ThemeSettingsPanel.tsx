@@ -59,7 +59,7 @@ export function ThemeSettingsPanel() {
           >
             <Icon className="h-5 w-5 text-accent" />
             <h3 className="mt-3 text-lg font-semibold text-text-primary">{label}</h3>
-            <p className="mt-2 text-sm leading-6 text-text-secondary">{description}</p>
+            <p className="mt-2 text-sm leading-6 text-text-primary">{description}</p>
             <Button
               className="mt-4 w-full"
               variant={theme === value ? "primary" : "secondary"}

@@ -8,12 +8,13 @@ const badgeSizeClasses = {
 } as const;
 
 const badgeVariantClasses = {
-  default: "bg-bg-recessed text-text-secondary",
+  default: "bg-bg-recessed text-text-primary",
   success:
-    "bg-[color-mix(in_srgb,var(--success)_16%,var(--bg-surface))] text-success",
-  error: "bg-[color-mix(in_srgb,var(--error)_16%,var(--bg-surface))] text-error",
+    "border border-[color-mix(in_srgb,var(--success)_28%,var(--border-subtle))] bg-[color-mix(in_srgb,var(--success)_14%,var(--bg-surface))] text-text-primary",
+  error:
+    "border border-[color-mix(in_srgb,var(--error)_28%,var(--border-subtle))] bg-[color-mix(in_srgb,var(--error)_14%,var(--bg-surface))] text-text-primary",
   warning:
-    "bg-[color-mix(in_srgb,var(--warning)_18%,var(--bg-surface))] text-warning",
+    "border border-[color-mix(in_srgb,var(--warning)_32%,var(--border-subtle))] bg-[color-mix(in_srgb,var(--warning)_14%,var(--bg-surface))] text-text-primary",
 } as const;
 
 type BadgeProps = {

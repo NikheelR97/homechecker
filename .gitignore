@@ -20,6 +20,7 @@
 /.next/
 /out/
 /public/sw.js
+/public/fallback-*.js
 /public/workbox-*.js
 
 # production
@@ -27,6 +28,7 @@
 
 # misc
 .DS_Store
+.tmp/
 *.pem
 
 # debug

@@ -46,7 +46,7 @@ function getScannerNotice(
 
   if (status === "requesting-permission") {
     return {
-      body: "We’re requesting camera access and warming up the barcode scanner.",
+      body: "We're requesting camera access and warming up the barcode scanner.",
       icon: LoaderCircle,
       title: "Starting camera",
     };
@@ -101,8 +101,8 @@ function ScannerInstructions() {
     <div className="absolute inset-x-6 bottom-6 rounded-[24px] border border-white/12 bg-slate-950/62 p-5 text-white backdrop-blur">
       <h2 className="text-lg font-semibold">Align the barcode inside the frame</h2>
       <p className="mt-2 text-sm leading-6 text-slate-200">
-        Keep the code flat, steady, and inside the brackets. We’ll open a review
-        sheet as soon as it’s decoded.
+        Keep the code flat, steady, and inside the brackets. We&apos;ll open a
+        review sheet as soon as it&apos;s decoded.
       </p>
     </div>
   );
