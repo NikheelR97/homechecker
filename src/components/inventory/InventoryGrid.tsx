@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Package2 } from "lucide-react";
 
 import { selectInventoryItems, useInventoryStore } from "@/stores/inventoryStore";
 import { useUiStore } from "@/stores/uiStore";
-import type { InventoryFilters, InventoryItem } from "@/types";
+import type { InventoryItem } from "@/types";
 import { FilterBar } from "@/components/inventory/FilterBar";
 import { ItemDetailSheet } from "@/components/inventory/ItemDetailSheet";
 import { SwipeableItem } from "@/components/inventory/SwipeableItem";
@@ -69,7 +69,7 @@ function GridItem({ item }: { item: InventoryItem }) {
       <SwipeableItem
         item={item}
         onDecrement={async () => { await decrementQuantity(item.id); }}
-        onDelete={() => deleteItem(item.id)}
+        onDelete={async () => { await deleteItem(item.id); }}
         onEdit={() => openSheet("item-detail", item.id)}
         onIncrement={async () => { await incrementQuantity(item.id); }}
       />
@@ -103,8 +103,10 @@ export function InventoryGrid() {
     }
   }, [hasHydrated, hydrate]);
 
-  const filters: InventoryFilters = { filterCategory, searchQuery, sortBy };
-  const filteredItems = selectInventoryItems(items, filters);
+  const filteredItems = useMemo(
+    () => selectInventoryItems(items, { filterCategory, searchQuery, sortBy }),
+    [items, filterCategory, searchQuery, sortBy],
+  );
   const hasFilters = searchQuery.length > 0 || filterCategory !== "all";
 
   return (

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
 
 import { SwipeableItem } from "@/components/inventory/SwipeableItem";
@@ -65,16 +65,39 @@ it("calls onDecrement once when ArrowLeft is pressed", () => {
   expect(onDecrement).toHaveBeenCalledTimes(1);
 });
 
-it("calls onDelete once when Delete is pressed", () => {
+it("shows the confirm overlay when Delete is pressed — does not immediately delete", () => {
   const { onDelete } = renderItem();
   fireEvent.keyDown(screen.getByRole("listitem"), { key: "Delete" });
-  expect(onDelete).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  expect(onDelete).not.toHaveBeenCalled();
 });
 
-it("calls onDelete once when Backspace is pressed as alternative", () => {
+it("shows the confirm overlay when Backspace is pressed — does not immediately delete", () => {
   const { onDelete } = renderItem();
   fireEvent.keyDown(screen.getByRole("listitem"), { key: "Backspace" });
-  expect(onDelete).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+  expect(onDelete).not.toHaveBeenCalled();
+});
+
+it("calls onDelete after tapping the Delete confirm button", async () => {
+  const { onDelete } = renderItem();
+  fireEvent.keyDown(screen.getByRole("listitem"), { key: "Delete" });
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
+});
+
+it("dismisses the overlay without deleting when Cancel is tapped", () => {
+  const { onDelete } = renderItem();
+  fireEvent.keyDown(screen.getByRole("listitem"), { key: "Delete" });
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(onDelete).not.toHaveBeenCalled();
+});
+
+it("calls onEdit when Enter is pressed", () => {
+  const { onEdit } = renderItem();
+  fireEvent.keyDown(screen.getByRole("listitem"), { key: "Enter" });
+  expect(onEdit).toHaveBeenCalledTimes(1);
 });
 
 it("fires a separate increment per keypress — no merged double-fire", () => {
@@ -87,7 +110,7 @@ it("fires a separate increment per keypress — no merged double-fire", () => {
 
 it("does not call any action for unrelated keys", () => {
   const { onIncrement, onDecrement, onDelete } = renderItem();
-  fireEvent.keyDown(screen.getByRole("listitem"), { key: "Enter" });
+  fireEvent.keyDown(screen.getByRole("listitem"), { key: "Escape" });
   expect(onIncrement).not.toHaveBeenCalled();
   expect(onDecrement).not.toHaveBeenCalled();
   expect(onDelete).not.toHaveBeenCalled();

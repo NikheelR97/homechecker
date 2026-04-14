@@ -3,7 +3,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { Trash2 } from "lucide-react";
 
-import { MAX_NOTES_LENGTH, MAX_QUANTITY } from "@/lib/constants";
+import { MAX_BRAND_LENGTH, MAX_ITEM_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_QUANTITY } from "@/lib/constants";
 import { cn, formatLabel } from "@/lib/utils";
 import {
   APP_CATEGORY_VALUES,
@@ -156,12 +156,14 @@ function EditorFields({
       <Input
         label="Item name"
         disabled={disabled}
+        maxLength={MAX_ITEM_NAME_LENGTH}
         value={formState.name}
         onChange={(e) => setFormState((s) => ({ ...s, name: e.target.value }))}
       />
       <Input
         label="Brand"
         disabled={disabled}
+        maxLength={MAX_BRAND_LENGTH}
         placeholder="Optional"
         value={formState.brand}
         onChange={(e) => setFormState((s) => ({ ...s, brand: e.target.value }))}
@@ -295,6 +297,7 @@ export function ItemEditor({ item, onCancel, onDelete, onSave }: ItemEditorProps
       onDelete();
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Unable to delete item.");
+    } finally {
       setDeleting(false);
     }
   }

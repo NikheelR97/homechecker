@@ -75,32 +75,81 @@ function LeftDeleteReveal({ opacity }: { opacity: MotionValue<number> }) {
   );
 }
 
-type ActionCallbacks = {
+type DeleteConfirmProps = {
+  itemName: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+};
+
+function DeleteConfirmOverlay({ itemName, onCancel, onConfirm }: DeleteConfirmProps) {
+  return (
+    <div
+      role="alertdialog"
+      aria-label={`Confirm delete ${itemName}`}
+      className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] bg-error/90 px-4"
+    >
+      <p className="text-sm font-semibold text-white">Delete {itemName}?</p>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          className="rounded-[var(--radius-pill)] border border-white/40 px-4 py-1.5 text-sm font-medium text-white hover:bg-white/10"
+          onClick={onCancel}
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="rounded-[var(--radius-pill)] bg-white px-4 py-1.5 text-sm font-medium text-error hover:bg-white/90"
+          onClick={onConfirm}
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type QuantityCallbacks = {
   itemName: string;
   onDecrement: () => Promise<void>;
-  onDelete: () => Promise<void>;
   onIncrement: () => Promise<void>;
   setAnnouncement: (msg: string) => void;
 };
 
-async function executeSwipeAction(action: SwipeAction, cb: ActionCallbacks) {
+async function executeQuantityAction(action: "increment" | "decrement", cb: QuantityCallbacks) {
   if (action === "increment") {
     await cb.onIncrement();
     cb.setAnnouncement(`${cb.itemName} quantity increased`);
-  } else if (action === "decrement") {
+  } else {
     await cb.onDecrement();
     cb.setAnnouncement(`${cb.itemName} quantity decreased`);
-  } else if (action === "delete") {
-    await cb.onDelete();
-    cb.setAnnouncement(`${cb.itemName} removed from inventory`);
+  }
+}
+
+type KeyboardCallbacks = {
+  onDecrement: () => Promise<void>;
+  onEdit: () => void;
+  onIncrement: () => Promise<void>;
+  setPendingDelete: (v: boolean) => void;
+};
+
+function handleItemKeyDown(event: React.KeyboardEvent, cb: KeyboardCallbacks) {
+  if (event.key === "ArrowRight") {
+    void cb.onIncrement().catch(() => {});
+  } else if (event.key === "ArrowLeft") {
+    void cb.onDecrement().catch(() => {});
+  } else if (event.key === "Delete" || event.key === "Backspace") {
+    cb.setPendingDelete(true);
+  } else if (event.key === "Enter") {
+    cb.onEdit();
   }
 }
 
 function useSwipeGesture(
   item: InventoryItem,
   onDecrement: () => Promise<void>,
-  onDelete: () => Promise<void>,
   onIncrement: () => Promise<void>,
+  requestDelete: () => void,
 ) {
   const x = useMotionValue(0);
   const prevActionRef = useRef<SwipeAction>(null);
@@ -134,8 +183,12 @@ function useSwipeGesture(
     prevActionRef.current = null;
     void animate(x, 0, { damping: SNAP_DAMPING, stiffness: SNAP_STIFFNESS, type: "spring" });
     if (action === null) return;
+    if (action === "delete") {
+      requestDelete();
+      return;
+    }
     try {
-      await executeSwipeAction(action, { itemName: item.name, onDecrement, onDelete, onIncrement, setAnnouncement });
+      await executeQuantityAction(action, { itemName: item.name, onDecrement, onIncrement, setAnnouncement });
     } catch {
       // Store enforces quantity bounds; absorb at-limit errors
     }
@@ -151,24 +204,9 @@ export function SwipeableItem({
   onEdit,
   onIncrement,
 }: SwipeableItemProps) {
-  const {
-    announcement,
-    decrementOpacity,
-    deleteOpacity,
-    handleDragEnd,
-    incrementOpacity,
-    x,
-  } = useSwipeGesture(item, onDecrement, onDelete, onIncrement);
-
-  function handleKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "ArrowRight") {
-      void onIncrement().catch(() => {});
-    } else if (event.key === "ArrowLeft") {
-      void onDecrement().catch(() => {});
-    } else if (event.key === "Delete" || event.key === "Backspace") {
-      void onDelete().catch(() => {});
-    }
-  }
+  const [pendingDelete, setPendingDelete] = useState(false);
+  const { announcement, decrementOpacity, deleteOpacity, handleDragEnd, incrementOpacity, x } =
+    useSwipeGesture(item, onDecrement, onIncrement, () => setPendingDelete(true));
 
   return (
     <div
@@ -176,7 +214,7 @@ export function SwipeableItem({
       tabIndex={0}
       aria-label={`${item.name}, quantity ${item.quantity}`}
       className="relative overflow-hidden rounded-[var(--radius-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      onKeyDown={handleKeyDown}
+      onKeyDown={(e) => handleItemKeyDown(e, { onDecrement, onEdit, onIncrement, setPendingDelete })}
     >
       <RightIncrementReveal opacity={incrementOpacity} />
       <RightDecrementReveal opacity={decrementOpacity} />
@@ -192,6 +230,13 @@ export function SwipeableItem({
       >
         <ItemCard item={item} />
       </motion.div>
+      {pendingDelete ? (
+        <DeleteConfirmOverlay
+          itemName={item.name}
+          onCancel={() => setPendingDelete(false)}
+          onConfirm={() => void onDelete().catch(() => { setPendingDelete(false); })}
+        />
+      ) : null}
       <span aria-atomic="true" aria-live="polite" className="sr-only" role="status">
         {announcement}
       </span>
