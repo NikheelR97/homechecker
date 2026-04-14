@@ -108,6 +108,34 @@ export type ProductMetadata = {
   source: "barcodelookup";
 };
 
+export type ManualEntryReason = "manual" | "not-found" | "pending";
+
+export type ScanSheetState =
+  | { kind: "closed" }
+  | { kind: "loading"; barcode: string }
+  | { kind: "resolved"; barcode: string; product: ProductMetadata }
+  | { kind: "not-found"; barcode: string; message: string }
+  | { kind: "pending"; barcode: string; message: string }
+  | { kind: "manual" };
+
+export type ScanSaveDraft =
+  | {
+      kind: "resolved";
+      barcode: string;
+      product: ProductMetadata;
+      quantity: number;
+      room: Room;
+    }
+  | {
+      kind: "manual";
+      appCategory: AppCategory;
+      barcode: string | null;
+      name: string;
+      quantity: number;
+      reason: ManualEntryReason;
+      room: Room;
+    };
+
 export type BarcodeApiError = {
   code: BarcodeApiErrorCode;
   message: string;
