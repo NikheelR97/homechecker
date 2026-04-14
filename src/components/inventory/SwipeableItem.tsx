@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   animate,
   motion,
@@ -76,12 +76,22 @@ function LeftDeleteReveal({ opacity }: { opacity: MotionValue<number> }) {
 }
 
 type DeleteConfirmProps = {
+  confirmError: string | null;
+  confirmRef: React.RefObject<HTMLButtonElement | null>;
+  deleting: boolean;
   itemName: string;
   onCancel: () => void;
   onConfirm: () => void;
 };
 
-function DeleteConfirmOverlay({ itemName, onCancel, onConfirm }: DeleteConfirmProps) {
+function DeleteConfirmOverlay({
+  confirmError,
+  confirmRef,
+  deleting,
+  itemName,
+  onCancel,
+  onConfirm,
+}: DeleteConfirmProps) {
   return (
     <div
       role="alertdialog"
@@ -92,6 +102,8 @@ function DeleteConfirmOverlay({ itemName, onCancel, onConfirm }: DeleteConfirmPr
       <div className="flex gap-3">
         <button
           type="button"
+          ref={confirmRef}
+          disabled={deleting}
           className="rounded-[var(--radius-pill)] border border-white/40 px-4 py-1.5 text-sm font-medium text-white hover:bg-white/10"
           onClick={onCancel}
         >
@@ -99,12 +111,18 @@ function DeleteConfirmOverlay({ itemName, onCancel, onConfirm }: DeleteConfirmPr
         </button>
         <button
           type="button"
+          disabled={deleting}
           className="rounded-[var(--radius-pill)] bg-white px-4 py-1.5 text-sm font-medium text-error hover:bg-white/90"
           onClick={onConfirm}
         >
-          Delete
+          {deleting ? "Deleting..." : "Delete"}
         </button>
       </div>
+      {confirmError ? (
+        <p aria-live="polite" className="text-center text-sm font-medium text-white">
+          {confirmError}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -127,20 +145,35 @@ async function executeQuantityAction(action: "increment" | "decrement", cb: Quan
 }
 
 type KeyboardCallbacks = {
+  onCancelDelete: () => void;
   onDecrement: () => Promise<void>;
   onEdit: () => void;
   onIncrement: () => Promise<void>;
-  setPendingDelete: (v: boolean) => void;
+  openDeleteConfirm: () => void;
+  pendingDelete: boolean;
 };
 
 function handleItemKeyDown(event: React.KeyboardEvent, cb: KeyboardCallbacks) {
+  if (cb.pendingDelete) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      cb.onCancelDelete();
+    }
+
+    return;
+  }
+
   if (event.key === "ArrowRight") {
+    event.preventDefault();
     void cb.onIncrement().catch(() => {});
   } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
     void cb.onDecrement().catch(() => {});
   } else if (event.key === "Delete" || event.key === "Backspace") {
-    cb.setPendingDelete(true);
+    event.preventDefault();
+    cb.openDeleteConfirm();
   } else if (event.key === "Enter") {
+    event.preventDefault();
     cb.onEdit();
   }
 }
@@ -197,6 +230,60 @@ function useSwipeGesture(
   return { announcement, decrementOpacity, deleteOpacity, handleDragEnd, incrementOpacity, x };
 }
 
+function buildDeleteErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Unable to delete this item.";
+}
+
+function useDeleteConfirmation(onDelete: () => Promise<void>) {
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const itemRef = useRef<HTMLDivElement>(null);
+  const [pendingDelete, setPendingDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (pendingDelete) {
+      cancelButtonRef.current?.focus();
+    }
+  }, [pendingDelete]);
+
+  function openDeleteConfirm() {
+    setDeleteError(null);
+    setPendingDelete(true);
+  }
+
+  function cancelDelete() {
+    setDeleteError(null);
+    setPendingDelete(false);
+    itemRef.current?.focus();
+  }
+
+  async function confirmDelete() {
+    setDeleting(true);
+    setDeleteError(null);
+
+    try {
+      await onDelete();
+      setPendingDelete(false);
+    } catch (error) {
+      setDeleteError(buildDeleteErrorMessage(error));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return {
+    cancelButtonRef,
+    cancelDelete,
+    confirmDelete,
+    deleteError,
+    deleting,
+    itemRef,
+    openDeleteConfirm,
+    pendingDelete,
+  };
+}
+
 export function SwipeableItem({
   item,
   onDecrement,
@@ -204,17 +291,28 @@ export function SwipeableItem({
   onEdit,
   onIncrement,
 }: SwipeableItemProps) {
-  const [pendingDelete, setPendingDelete] = useState(false);
+  const { cancelButtonRef, cancelDelete, confirmDelete, deleteError, deleting, itemRef, openDeleteConfirm, pendingDelete } =
+    useDeleteConfirmation(onDelete);
   const { announcement, decrementOpacity, deleteOpacity, handleDragEnd, incrementOpacity, x } =
-    useSwipeGesture(item, onDecrement, onIncrement, () => setPendingDelete(true));
+    useSwipeGesture(item, onDecrement, onIncrement, openDeleteConfirm);
 
   return (
     <div
+      ref={itemRef}
       role="listitem"
       tabIndex={0}
       aria-label={`${item.name}, quantity ${item.quantity}`}
       className="relative overflow-hidden rounded-[var(--radius-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      onKeyDown={(e) => handleItemKeyDown(e, { onDecrement, onEdit, onIncrement, setPendingDelete })}
+      onKeyDown={(e) =>
+        handleItemKeyDown(e, {
+          onCancelDelete: cancelDelete,
+          onDecrement,
+          onEdit,
+          onIncrement,
+          openDeleteConfirm,
+          pendingDelete,
+        })
+      }
     >
       <RightIncrementReveal opacity={incrementOpacity} />
       <RightDecrementReveal opacity={decrementOpacity} />
@@ -232,9 +330,12 @@ export function SwipeableItem({
       </motion.div>
       {pendingDelete ? (
         <DeleteConfirmOverlay
+          confirmError={deleteError}
+          confirmRef={cancelButtonRef}
+          deleting={deleting}
           itemName={item.name}
-          onCancel={() => setPendingDelete(false)}
-          onConfirm={() => void onDelete().catch(() => { setPendingDelete(false); })}
+          onCancel={cancelDelete}
+          onConfirm={() => void confirmDelete()}
         />
       ) : null}
       <span aria-atomic="true" aria-live="polite" className="sr-only" role="status">

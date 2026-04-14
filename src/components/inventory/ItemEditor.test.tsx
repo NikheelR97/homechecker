@@ -67,6 +67,38 @@ it("persists the updated name and calls onSave", async () => {
   expect(useInventoryStore.getState().items[0]?.name).toBe("Floor Lamp");
 });
 
+it("shows the store error when saving fails with an Error", async () => {
+  await seedItem(baseItem);
+  const updateItemSpy = vi
+    .spyOn(useInventoryStore.getState(), "updateItem")
+    .mockRejectedValue(new Error("Unable to save changes."));
+
+  render(<ItemEditor item={baseItem} onSave={vi.fn()} onCancel={vi.fn()} onDelete={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+  await waitFor(() =>
+    expect(screen.getByText("Unable to save changes.")).toBeInTheDocument(),
+  );
+
+  updateItemSpy.mockRestore();
+});
+
+it("shows a fallback message when saving fails with a non-Error value", async () => {
+  await seedItem(baseItem);
+  const updateItemSpy = vi
+    .spyOn(useInventoryStore.getState(), "updateItem")
+    .mockRejectedValue("save failed");
+
+  render(<ItemEditor item={baseItem} onSave={vi.fn()} onCancel={vi.fn()} onDelete={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+  await waitFor(() =>
+    expect(screen.getByText("Unable to save changes.")).toBeInTheDocument(),
+  );
+
+  updateItemSpy.mockRestore();
+});
+
 it("deletes the item and calls onDelete", async () => {
   await seedItem(baseItem);
   const onDelete = vi.fn();
@@ -74,6 +106,22 @@ it("deletes the item and calls onDelete", async () => {
   fireEvent.click(screen.getByRole("button", { name: `Delete ${baseItem.name}` }));
   await waitFor(() => expect(onDelete).toHaveBeenCalledTimes(1));
   expect(useInventoryStore.getState().items).toHaveLength(0);
+});
+
+it("shows a fallback message when delete fails with a non-Error value", async () => {
+  await seedItem(baseItem);
+  const deleteItemSpy = vi
+    .spyOn(useInventoryStore.getState(), "deleteItem")
+    .mockRejectedValue("delete failed");
+
+  render(<ItemEditor item={baseItem} onSave={vi.fn()} onCancel={vi.fn()} onDelete={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: `Delete ${baseItem.name}` }));
+
+  await waitFor(() =>
+    expect(screen.getByText("Unable to delete item.")).toBeInTheDocument(),
+  );
+
+  deleteItemSpy.mockRestore();
 });
 
 it("disables the decrease button at minimum quantity boundary", async () => {
